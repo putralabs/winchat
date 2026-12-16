@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -67,6 +67,7 @@ export function ChatPage() {
   const [forwarding, setForwarding] = useState(false);
   const [lightbox, setLightbox] = useState<Attachment | null>(null);
   const [nearBottom, setNearBottom] = useState(true);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -86,6 +87,7 @@ export function ChatPage() {
     setReplyTo(null);
     setEditing(null);
     setLightbox(null);
+    setOpenMenuId(null);
     lastMessageId.current = null;
     lastReadSequence.current = 0;
     nearBottomRef.current = true;
@@ -133,6 +135,21 @@ export function ChatPage() {
   useEffect(() => {
     setMobilePane("chat");
   }, [setMobilePane]);
+
+  const handleMenuOpenChange = useCallback((messageId: string, open: boolean) => {
+    setOpenMenuId((current) => (open ? messageId : current === messageId ? null : current));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!openMenuId) return;
+    const element = scrollRef.current;
+    if (!element) return;
+    const menu = element.querySelector<HTMLElement>("[data-message-menu]");
+    if (!menu) return;
+    const overflow =
+      menu.getBoundingClientRect().bottom + 12 - element.getBoundingClientRect().bottom;
+    if (overflow > 0) element.scrollTop = element.scrollHeight;
+  }, [openMenuId]);
 
   function handleScroll() {
     const element = scrollRef.current;
@@ -300,7 +317,12 @@ export function ChatPage() {
             onScroll={handleScroll}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
-            <div className="mx-auto flex w-full max-w-4xl flex-col pb-2 pt-3">
+            <div
+              className={cn(
+                "mx-auto flex w-full max-w-4xl flex-col pb-2 pt-3",
+                openMenuId && "pb-56",
+              )}
+            >
               {messagesQuery.hasNextPage ? (
                 <div className="flex justify-center py-2">
                   <Button
@@ -362,6 +384,7 @@ export function ChatPage() {
                         onReact={handleReact}
                         onOpenThread={(target) => setThreadId(target.id)}
                         onOpenImage={(attachment) => setLightbox(attachment)}
+                        onMenuOpenChange={handleMenuOpenChange}
                         onRetry={(target) => {
                           void sendMessage
                             .mutateAsync({

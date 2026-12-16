@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertCircle,
   Check,
@@ -238,6 +238,7 @@ export interface MessageItemProps {
   onOpenThread: (message: Message) => void;
   onOpenImage: (attachment: Attachment) => void;
   onRetry?: (message: Message) => void;
+  onMenuOpenChange?: (messageId: string, open: boolean) => void;
 }
 
 export function MessageItem({
@@ -258,6 +259,7 @@ export function MessageItem({
   onOpenThread,
   onOpenImage,
   onRetry,
+  onMenuOpenChange,
 }: MessageItemProps) {
   const { t } = useI18n();
   const isOwn = message.sender_id === currentUserId;
@@ -273,6 +275,12 @@ export function MessageItem({
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [menuOpen]);
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    onMenuOpenChange?.(message.id, true);
+    return () => onMenuOpenChange?.(message.id, false);
+  }, [menuOpen, message.id, onMenuOpenChange]);
 
   const compact = useMemo(() => {
     if (!previous) return false;
@@ -378,6 +386,7 @@ export function MessageItem({
           {menuOpen ? (
             <div
               ref={menuRef}
+              data-message-menu="true"
               className={cn(
                 "absolute top-full z-30 mt-1 w-48 rounded-[2px] border border-line-strong bg-elevated p-1.5 shadow-xl",
                 isOwn ? "right-0" : "left-0",
