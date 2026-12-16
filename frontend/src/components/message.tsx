@@ -238,7 +238,8 @@ export interface MessageItemProps {
   onOpenThread: (message: Message) => void;
   onOpenImage: (attachment: Attachment) => void;
   onRetry?: (message: Message) => void;
-  onMenuOpenChange?: (messageId: string, open: boolean) => void;
+  onMenuOpenChange?: (messageId: string, open: boolean, menuHeight: number) => void;
+  actionsLocked?: boolean;
 }
 
 export function MessageItem({
@@ -260,6 +261,7 @@ export function MessageItem({
   onOpenImage,
   onRetry,
   onMenuOpenChange,
+  actionsLocked = false,
 }: MessageItemProps) {
   const { t } = useI18n();
   const isOwn = message.sender_id === currentUserId;
@@ -278,8 +280,8 @@ export function MessageItem({
 
   useLayoutEffect(() => {
     if (!menuOpen) return;
-    onMenuOpenChange?.(message.id, true);
-    return () => onMenuOpenChange?.(message.id, false);
+    onMenuOpenChange?.(message.id, true, menuRef.current?.offsetHeight ?? 0);
+    return () => onMenuOpenChange?.(message.id, false, 0);
   }, [menuOpen, message.id, onMenuOpenChange]);
 
   const compact = useMemo(() => {
@@ -451,8 +453,13 @@ export function MessageItem({
           {!message.deleted_at ? (
             <div
               className={cn(
-                "absolute -top-4 z-20 flex items-center gap-0.5 rounded-[2px] border border-line-strong bg-elevated p-0.5 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 focus-within:opacity-100",
+                "absolute -top-4 z-20 flex items-center gap-0.5 rounded-[2px] border border-line-strong bg-elevated p-0.5 shadow-lg transition-opacity",
                 isOwn ? "right-1" : "left-1",
+                menuOpen
+                  ? "opacity-100"
+                  : actionsLocked
+                    ? "pointer-events-none opacity-0"
+                    : "opacity-0 group-hover:opacity-100 has-[button:focus-visible]:opacity-100",
               )}
             >
               <IconAction label={t("React")} onClick={() => setEmojiOpen((value) => !value)}>

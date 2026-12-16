@@ -67,7 +67,7 @@ export function ChatPage() {
   const [forwarding, setForwarding] = useState(false);
   const [lightbox, setLightbox] = useState<Attachment | null>(null);
   const [nearBottom, setNearBottom] = useState(true);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<{ id: string; height: number } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -87,7 +87,7 @@ export function ChatPage() {
     setReplyTo(null);
     setEditing(null);
     setLightbox(null);
-    setOpenMenuId(null);
+    setOpenMenu(null);
     lastMessageId.current = null;
     lastReadSequence.current = 0;
     nearBottomRef.current = true;
@@ -136,20 +136,26 @@ export function ChatPage() {
     setMobilePane("chat");
   }, [setMobilePane]);
 
-  const handleMenuOpenChange = useCallback((messageId: string, open: boolean) => {
-    setOpenMenuId((current) => (open ? messageId : current === messageId ? null : current));
-  }, []);
+  const handleMenuOpenChange = useCallback(
+    (messageId: string, open: boolean, menuHeight: number) => {
+      setOpenMenu((current) => {
+        if (open) return { id: messageId, height: menuHeight };
+        return current?.id === messageId ? null : current;
+      });
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
-    if (!openMenuId) return;
+    if (!openMenu) return;
     const element = scrollRef.current;
     if (!element) return;
     const menu = element.querySelector<HTMLElement>("[data-message-menu]");
     if (!menu) return;
     const overflow =
       menu.getBoundingClientRect().bottom + 12 - element.getBoundingClientRect().bottom;
-    if (overflow > 0) element.scrollTop = element.scrollHeight;
-  }, [openMenuId]);
+    if (overflow > 0) element.scrollTop += overflow;
+  }, [openMenu]);
 
   function handleScroll() {
     const element = scrollRef.current;
@@ -318,10 +324,8 @@ export function ChatPage() {
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <div
-              className={cn(
-                "mx-auto flex w-full max-w-4xl flex-col pb-2 pt-3",
-                openMenuId && "pb-56",
-              )}
+              className="mx-auto flex w-full max-w-4xl flex-col pb-2 pt-3"
+              style={openMenu ? { paddingBottom: openMenu.height + 8 } : undefined}
             >
               {messagesQuery.hasNextPage ? (
                 <div className="flex justify-center py-2">
@@ -385,6 +389,7 @@ export function ChatPage() {
                         onOpenThread={(target) => setThreadId(target.id)}
                         onOpenImage={(attachment) => setLightbox(attachment)}
                         onMenuOpenChange={handleMenuOpenChange}
+                        actionsLocked={Boolean(openMenu)}
                         onRetry={(target) => {
                           void sendMessage
                             .mutateAsync({
