@@ -319,7 +319,7 @@ export function MessageItem({
   return (
     <div
       className={cn(
-        "message-row group flex gap-2.5 px-4 md:px-6",
+        "message-row flex gap-2.5 px-4 md:px-6",
         isOwn ? "flex-row-reverse" : "flex-row",
         compact ? "mt-0.5" : "message-row-spaced mt-3",
       )}
@@ -337,7 +337,7 @@ export function MessageItem({
           </div>
         ) : null}
 
-        <div className="relative">
+        <div className="relative group">
           <div
             className={cn(
               "text-[14px] leading-relaxed",
