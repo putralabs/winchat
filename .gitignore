@@ -1,0 +1,37 @@
+# Rust
+/backend/target
+**/*.rs.bk
+
+# Node
+node_modules
+/frontend/dist
+/frontend/node_modules
+/frontend/test-results
+/frontend/playwright-report
+
+# Environment
+.env
+.env.local
+*.local
+
+# Uploads and runtime data
+/backend/uploads
+/uploads
+
+# Editor and OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Production certificates and local backups
+deployment/certs/*
+!deployment/certs/.gitkeep
+*.dump

@@ -1,0 +1,127 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: winchat
+      POSTGRES_PASSWORD: winchat
+      POSTGRES_DB: winchat
+    ports:
+      - "5432:5432"
+    volumes:
+      - winchat_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U winchat -d winchat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - winchat_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-winchat}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-winchat-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - winchat_minio:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-winchat-attachments}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-winchat}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-winchat-secret}
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 $${S3_ACCESS_KEY_ID} $${S3_SECRET_ACCESS_KEY} &&
+      mc mb --ignore-existing local/$${S3_BUCKET}; do sleep 1; done
+      "
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://winchat:winchat@postgres:5432/winchat
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      HOST: 0.0.0.0
+      PORT: 8080
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_BYTES: 26214400
+      EXPOSE_DEV_TOKENS: "false"
+      REDIS_URL: redis://redis:6379
+      REDIS_CHANNEL: winchat:events
+      S3_BUCKET: ${S3_BUCKET:-winchat-attachments}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-winchat}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-winchat-secret}
+      S3_PREFIX: attachments
+      S3_PATH_STYLE: "true"
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: "${MAIL_FROM:-WinChat <no-reply@winchat.local>}"
+    ports:
+      - "8080:8080"
+    volumes:
+      - winchat_uploads:/data/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+        VITE_WS_URL: /api/v1/ws
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  winchat_postgres:
+  winchat_redis:
+  winchat_minio:
+  winchat_uploads:

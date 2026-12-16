@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    name: Backend and integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: winchat
+          POSTGRES_PASSWORD: winchat
+          POSTGRES_DB: winchat
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U winchat -d winchat"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://winchat:winchat@127.0.0.1:5432/winchat
+      JWT_SECRET: ci-only-secret-not-for-production
+      CORS_ORIGIN: http://127.0.0.1:5173
+      PUBLIC_BASE_URL: http://127.0.0.1:8080
+      APP_URL: http://127.0.0.1:5173
+      EXPOSE_DEV_TOKENS: "true"
+      RUST_LOG: info
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - name: Backend unit tests
+        working-directory: backend
+        run: cargo test --locked
+      - name: Build backend
+        working-directory: backend
+        run: cargo build --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup ./target/debug/winchat > ../backend.log 2>&1 &
+          echo $! > ../backend.pid
+      - name: Wait for health endpoint
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/v1/health > /dev/null; then
+              echo "backend is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "backend did not become ready"
+          cat backend.log
+          exit 1
+      - name: API and realtime integration tests
+        run: node tests/api-e2e.js
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Security tests
+        run: node tests/api-security.js
+      - name: Stop backend
+        if: always()
+        run: |
+          if [ -f backend.pid ]; then
+            kill "$(cat backend.pid)" || true
+          fi
+      - name: Backend log
+        if: always()
+        run: cat backend.log || true
