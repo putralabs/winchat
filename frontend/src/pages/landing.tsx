@@ -208,11 +208,11 @@ function ChatPreview() {
                 <span className="text-[9px] text-faint">{entry.time}</span>
               </div>
               <p
-                className={
+                className={`inline-block rounded-[3px] px-2.5 py-2 text-left text-[11.5px] leading-relaxed ${
                   entry.mine
-                    ? "inline-block bg-ink px-2.5 py-2 text-left text-[11.5px] leading-relaxed text-canvas"
-                    : "text-[11.5px] leading-relaxed text-ink"
-                }
+                    ? "bg-ink text-canvas"
+                    : "border border-line bg-canvas/60 text-ink"
+                }`}
               >
                 {entry.text}
               </p>

@@ -4,6 +4,8 @@ import {
   Bell,
   BellOff,
   Camera,
+  ChevronDown,
+  ChevronUp,
   Copy,
   FileText,
   Link2,
@@ -84,6 +86,7 @@ export function ContextPanel({
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
   const userSearch = useUserSearch(addQuery);
 
   useEffect(() => {
@@ -409,76 +412,97 @@ export function ContextPanel({
                           </p>
                           <p className="truncate text-[10.5px] text-muted">@{member.user.username}</p>
                         </div>
-                        {member.role !== "member" ? (
-                          <Badge tone={member.role === "owner" ? "brand" : "neutral"}>
-                            {member.role}
-                          </Badge>
-                        ) : null}
-                        {isOwner && member.user_id !== currentUser?.id ? (
-                          <select
-                            value={member.role}
-                            onChange={(event) =>
-                              updateRole.mutate({
-                                userId: member.user_id,
-                                role: event.target.value as "owner" | "admin" | "member",
-                              })
-                            }
-                            className="border border-line bg-surface px-1.5 py-1 text-[10px] text-muted"
-                            aria-label={t("Role for {name}", { name: member.user.display_name })}
-                          >
-                            <option value="member">{t("Member")}</option>
-                            <option value="admin">{t("Admin")}</option>
-                            <option value="owner">{t("Owner")}</option>
-                          </select>
-                        ) : null}
-                        {canManage && member.role !== "owner" && member.user_id !== conversation.other_user?.id ? (
-                          <button
-                            type="button"
-                            onClick={() => setRemoveTarget(member)}
-                            aria-label={t("Remove {name}", { name: member.user.display_name })}
-                            className="rounded p-1 text-faint opacity-0 transition-opacity hover:bg-danger/10 hover:text-danger group-hover:opacity-100"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        ) : null}
+                        <div className="ml-auto flex shrink-0 items-center">
+                          {member.role === "owner" ? (
+                            <Badge tone="brand">{member.role}</Badge>
+                          ) : isOwner && member.user_id !== currentUser?.id ? (
+                            <select
+                              value={member.role}
+                              onChange={(event) =>
+                                updateRole.mutate({
+                                  userId: member.user_id,
+                                  role: event.target.value as "owner" | "admin" | "member",
+                                })
+                              }
+                              className="h-7 w-[84px] border border-line bg-surface px-1.5 text-[10px] text-muted outline-none focus:border-brand"
+                              aria-label={t("Role for {name}", { name: member.user.display_name })}
+                            >
+                              <option value="member">{t("Member")}</option>
+                              <option value="admin">{t("Admin")}</option>
+                              <option value="owner">{t("Owner")}</option>
+                            </select>
+                          ) : member.role !== "member" ? (
+                            <Badge tone={member.role === "admin" ? "neutral" : "brand"}>
+                              {member.role}
+                            </Badge>
+                          ) : null}
+                          {canManage && member.role !== "owner" && member.user_id !== conversation.other_user?.id ? (
+                            <button
+                              type="button"
+                              onClick={() => setRemoveTarget(member)}
+                              aria-label={t("Remove {name}", { name: member.user.display_name })}
+                              className="w-0 shrink-0 overflow-hidden rounded p-0 text-faint opacity-0 transition-all duration-150 hover:bg-danger/10 hover:text-danger focus-visible:ml-1 focus-visible:w-[22px] focus-visible:p-1 focus-visible:opacity-100 group-hover:ml-1 group-hover:w-[22px] group-hover:p-1 group-hover:opacity-100"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
                     ))}
                   </div>
                   {isOwner ? (
                     <div className="mt-4 border border-line bg-surface-2/30 p-3">
-                      <h3 className="text-[12px] font-semibold text-ink">{t("Group permissions")}</h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                        {t("Decide which roles can do each action.")}
-                      </p>
-                      <div className="mt-2 space-y-2">
-                        {([
-                          ["send_messages", t("Send messages")],
-                          ["invite_members", t("Invite members")],
-                          ["edit_info", t("Edit group info")],
-                          ["pin_messages", t("Pin messages")],
-                          ["delete_messages", t("Delete member messages")],
-                          ["mention_everyone", t("Mention everyone")],
-                        ] as const).map(([key, label]) => (
-                          <label key={key} className="flex items-center justify-between gap-3">
-                            <span className="text-[11.5px] text-muted">{label}</span>
-                            <select
-                              value={conversation.permissions[key] ?? (key === "send_messages" ? "everyone" : "admin")}
-                              onChange={(event) =>
-                                updateConversation.mutate({
-                                  permissions: {
-                                    ...conversation.permissions,
-                                    [key]: event.target.value as "everyone" | "admin",
-                                  },
-                                })
-                              }
-                              className="h-8 border border-line-strong bg-surface px-2 text-[11px] text-ink outline-none focus:border-brand"
-                            >
-                              <option value="everyone">{t("Everyone")}</option>
-                              <option value="admin">{t("Admins")}</option>
-                            </select>
-                          </label>
-                        ))}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPermissionsOpen((open) => !open)}
+                        aria-expanded={permissionsOpen}
+                        className="flex w-full items-center justify-between gap-2 text-left"
+                      >
+                        <span>
+                          <span className="block text-[12px] font-semibold text-ink">
+                            {t("Group permissions")}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">
+                            {t("Decide which roles can do each action.")}
+                          </span>
+                        </span>
+                        {permissionsOpen ? (
+                          <ChevronUp className="h-5 w-5 shrink-0 text-muted" />
+                        ) : (
+                          <ChevronDown className="h-5 w-5 shrink-0 text-muted" />
+                        )}
+                      </button>
+                      {permissionsOpen ? (
+                        <div className="mt-2 space-y-2">
+                          {([
+                            ["send_messages", t("Send messages")],
+                            ["invite_members", t("Invite members")],
+                            ["edit_info", t("Edit group info")],
+                            ["pin_messages", t("Pin messages")],
+                            ["delete_messages", t("Delete member messages")],
+                            ["mention_everyone", t("Mention everyone")],
+                          ] as const).map(([key, label]) => (
+                            <label key={key} className="flex items-center justify-between gap-3">
+                              <span className="text-[11.5px] text-muted">{label}</span>
+                              <select
+                                value={conversation.permissions[key] ?? (key === "send_messages" ? "everyone" : "admin")}
+                                onChange={(event) =>
+                                  updateConversation.mutate({
+                                    permissions: {
+                                      ...conversation.permissions,
+                                      [key]: event.target.value as "everyone" | "admin",
+                                    },
+                                  })
+                                }
+                                className="h-8 border border-line-strong bg-surface px-2 text-[11px] text-ink outline-none focus:border-brand"
+                              >
+                                <option value="everyone">{t("Everyone")}</option>
+                                <option value="admin">{t("Admins")}</option>
+                              </select>
+                            </label>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>

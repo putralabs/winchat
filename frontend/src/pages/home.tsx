@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, MessagesSquare, Search, SquarePen, Users } from "lucide-react";
+import { ArrowRight, MessagesSquare, Search, SquarePen } from "lucide-react";
 import { useConversations } from "../hooks/data";
 import { conversationName, lastPreview } from "../lib/conversation";
 import { useI18n } from "../lib/i18n";
@@ -58,13 +58,6 @@ export function HomePage() {
               onClick={() => setSearchOpen(true)}
             >
               {t("Search")}
-            </Button>
-            <Button
-              variant="ghost"
-              icon={<Users className="h-4 w-4" />}
-              onClick={() => navigate("/app/new-group")}
-            >
-              {t("New group")}
             </Button>
           </div>
 
