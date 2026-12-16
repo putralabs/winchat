@@ -324,9 +324,6 @@ export function MessageItem({
         {!compact && !isOwn ? (
           <div className="mb-1 flex items-baseline gap-2">
             <LinkName name={name} userId={sender?.id} />
-            <span className="font-mono text-[8px] text-faint">
-              {formatTime(message.created_at, timeFormat)}
-            </span>
           </div>
         ) : null}
 
@@ -341,34 +338,32 @@ export function MessageItem({
             )}
           >
             <MessageContent message={message} onOpenImage={onOpenImage} />
-            {isOwn || message.edited_at ? (
-              <div
-                className={cn(
-                  "mt-1.5 flex items-center justify-end gap-1 text-[10px]",
-                  isOwn ? "opacity-55" : "text-faint",
-                )}
-              >
-                {message.edited_at && !message.deleted_at ? <span>{t("edited")}</span> : null}
-                {isOwn ? <span>{formatTime(message.created_at, timeFormat)}</span> : null}
-                {isOwn ? (
-                  message.status === "sending" ? (
-                    <Clock className="h-3 w-3" />
-                  ) : message.status === "failed" ? (
-                    <span className="flex items-center gap-1 text-white">
-                      <AlertCircle className="h-3 w-3" />
-                      {t("failed")}
-                    </span>
-                  ) : delivered ? (
-                    <CheckCheck
-                      className="h-3 w-3"
-                      aria-label={readByOthers ? t("Read") : t("Delivered")}
-                    />
-                  ) : (
-                    <Check className="h-3 w-3" aria-label={t("Sent")} />
-                  )
-                ) : null}
-              </div>
-            ) : null}
+            <div
+              className={cn(
+                "mt-1.5 flex items-center justify-end gap-1 text-[10px]",
+                isOwn ? "opacity-55" : "text-faint",
+              )}
+            >
+              {message.edited_at && !message.deleted_at ? <span>{t("edited")}</span> : null}
+              <span>{formatTime(message.created_at, timeFormat)}</span>
+              {isOwn ? (
+                message.status === "sending" ? (
+                  <Clock className="h-3 w-3" />
+                ) : message.status === "failed" ? (
+                  <span className="flex items-center gap-1 text-white">
+                    <AlertCircle className="h-3 w-3" />
+                    {t("failed")}
+                  </span>
+                ) : delivered ? (
+                  <CheckCheck
+                    className="h-3 w-3"
+                    aria-label={readByOthers ? t("Read") : t("Delivered")}
+                  />
+                ) : (
+                  <Check className="h-3 w-3" aria-label={t("Sent")} />
+                )
+              ) : null}
+            </div>
           </div>
 
           <Reactions message={message} conversation={conversation} onReact={onReact} />
@@ -592,9 +587,6 @@ export function ThreadRow({
           <span className="text-[12px] font-semibold text-ink">
             {message.sender?.display_name ?? t("Unknown")}
           </span>
-          <span className="font-mono text-[8px] text-faint">
-            {formatTime(message.created_at, timeFormat)}
-          </span>
         </div>
         <div
           className={cn(
@@ -605,6 +597,14 @@ export function ThreadRow({
           )}
         >
           <MessageContent message={message} onOpenImage={onOpenImage} compact />
+          <div
+            className={cn(
+              "mt-1.5 flex items-center justify-end gap-1 text-[10px]",
+              isOwn ? "opacity-55" : "text-faint",
+            )}
+          >
+            <span>{formatTime(message.created_at, timeFormat)}</span>
+          </div>
         </div>
       </div>
     </div>

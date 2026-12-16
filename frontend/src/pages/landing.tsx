@@ -200,22 +200,29 @@ function ChatPreview() {
         {entries.map((entry) => (
           <div key={entry.id} className={entry.mine ? "flex justify-end" : "flex items-start gap-2.5"}>
             {!entry.mine ? <Avatar name={entry.name} size={24} /> : null}
-            <div className={entry.mine ? "max-w-[82%] text-right" : "min-w-0 max-w-[82%]"}>
+            <div
+              className={`flex max-w-[82%] flex-col ${entry.mine ? "items-end" : "min-w-0 items-start"}`}
+            >
+              {!entry.mine ? (
+                <p className="mb-1 text-[10px] font-medium text-muted">{entry.name}</p>
+              ) : null}
               <div
-                className={`mb-1 flex items-baseline gap-2 ${entry.mine ? "justify-end" : ""}`}
-              >
-                <span className="text-[10px] font-medium text-muted">{entry.name}</span>
-                <span className="text-[9px] text-faint">{entry.time}</span>
-              </div>
-              <p
                 className={`inline-block rounded-[3px] px-2.5 py-2 text-left text-[11.5px] leading-relaxed ${
                   entry.mine
                     ? "bg-ink text-canvas"
                     : "border border-line bg-canvas/60 text-ink"
                 }`}
               >
-                {entry.text}
-              </p>
+                <p>{entry.text}</p>
+                <div
+                  className={`mt-1.5 flex items-center justify-end gap-1 text-[10px] ${
+                    entry.mine ? "opacity-55" : "text-faint"
+                  }`}
+                >
+                  <span>{entry.time}</span>
+                  {entry.mine ? <CheckCheck className="h-3 w-3" /> : null}
+                </div>
+              </div>
             </div>
           </div>
         ))}
@@ -301,19 +308,29 @@ function DirectSpecimen() {
         ].map(([name, text, time], index) => (
           <div key={name + time} className={index === 1 ? "flex justify-end" : "flex items-start gap-2.5"}>
             {index !== 1 ? <Avatar name={name} size={22} /> : null}
-            <div className={index === 1 ? "max-w-[82%] text-right" : "max-w-[82%]"}>
-              <p className="mb-1 text-[10px] text-white/40">
-                {name}, {time}
-              </p>
-              <p
+            <div
+              className={`flex max-w-[82%] flex-col ${
+                index === 1 ? "items-end" : "min-w-0 items-start"
+              }`}
+            >
+              {index !== 1 ? <p className="mb-1 text-[10px] text-white/40">{name}</p> : null}
+              <div
                 className={
                   index === 1
-                    ? "inline-block bg-[#f8f3e8] px-2.5 py-2 text-left text-[11px] leading-relaxed text-[#1a1713]"
-                    : "text-[11px] leading-relaxed text-white/80"
+                    ? "bg-[#f8f3e8] px-2.5 py-2 text-[#1a1713]"
+                    : "text-white/80"
                 }
               >
-                {text}
-              </p>
+                <p className="text-left text-[11px] leading-relaxed">{text}</p>
+                <p
+                  className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
+                    index === 1 ? "opacity-55" : "text-white/35"
+                  }`}
+                >
+                  {time}
+                  {index === 1 ? <CheckCheck className="h-3 w-3" /> : null}
+                </p>
+              </div>
             </div>
           </div>
         ))}
