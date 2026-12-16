@@ -238,7 +238,7 @@ export interface MessageItemProps {
   onOpenThread: (message: Message) => void;
   onOpenImage: (attachment: Attachment) => void;
   onRetry?: (message: Message) => void;
-  onMenuOpenChange?: (messageId: string, open: boolean, menuHeight: number) => void;
+  onMenuOpenChange?: (messageId: string, open: boolean) => void;
   actionsLocked?: boolean;
 }
 
@@ -280,8 +280,8 @@ export function MessageItem({
 
   useLayoutEffect(() => {
     if (!menuOpen) return;
-    onMenuOpenChange?.(message.id, true, menuRef.current?.offsetHeight ?? 0);
-    return () => onMenuOpenChange?.(message.id, false, 0);
+    onMenuOpenChange?.(message.id, true);
+    return () => onMenuOpenChange?.(message.id, false);
   }, [menuOpen, message.id, onMenuOpenChange]);
 
   const compact = useMemo(() => {

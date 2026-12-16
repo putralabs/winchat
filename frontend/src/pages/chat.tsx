@@ -67,7 +67,7 @@ export function ChatPage() {
   const [forwarding, setForwarding] = useState(false);
   const [lightbox, setLightbox] = useState<Attachment | null>(null);
   const [nearBottom, setNearBottom] = useState(true);
-  const [openMenu, setOpenMenu] = useState<{ id: string; height: number } | null>(null);
+  const [openMenu, setOpenMenu] = useState<{ id: string; space: number } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -136,15 +136,12 @@ export function ChatPage() {
     setMobilePane("chat");
   }, [setMobilePane]);
 
-  const handleMenuOpenChange = useCallback(
-    (messageId: string, open: boolean, menuHeight: number) => {
-      setOpenMenu((current) => {
-        if (open) return { id: messageId, height: menuHeight };
-        return current?.id === messageId ? null : current;
-      });
-    },
-    [],
-  );
+  const handleMenuOpenChange = useCallback((messageId: string, open: boolean) => {
+    setOpenMenu((current) => {
+      if (open) return { id: messageId, space: 0 };
+      return current?.id === messageId ? null : current;
+    });
+  }, []);
 
   useLayoutEffect(() => {
     if (!openMenu) return;
@@ -152,9 +149,21 @@ export function ChatPage() {
     if (!element) return;
     const menu = element.querySelector<HTMLElement>("[data-message-menu]");
     if (!menu) return;
-    const overflow =
-      menu.getBoundingClientRect().bottom + 12 - element.getBoundingClientRect().bottom;
-    if (overflow > 0) element.scrollTop += overflow;
+    const menuRect = menu.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
+    const overflow = menuRect.bottom + 12 - elementRect.bottom;
+    if (overflow <= 0) return;
+    const wrapper = element.firstElementChild as HTMLElement | null;
+    if (!wrapper) return;
+    const menuBottom = menuRect.bottom - elementRect.top + element.scrollTop;
+    const extra = Math.max(0, Math.ceil(menuBottom + 12 - wrapper.offsetHeight));
+    if (extra > openMenu.space) {
+      setOpenMenu((current) =>
+        current?.id === openMenu.id ? { ...current, space: extra } : current,
+      );
+      return;
+    }
+    element.scrollTop += overflow;
   }, [openMenu]);
 
   function handleScroll() {
@@ -325,7 +334,11 @@ export function ChatPage() {
           >
             <div
               className="mx-auto flex w-full max-w-4xl flex-col pb-2 pt-3"
-              style={openMenu ? { paddingBottom: openMenu.height + 8 } : undefined}
+              style={
+                openMenu?.space
+                  ? { paddingBottom: `calc(0.5rem + ${openMenu.space}px)` }
+                  : undefined
+              }
             >
               {messagesQuery.hasNextPage ? (
                 <div className="flex justify-center py-2">
