@@ -361,14 +361,6 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="mt-3 divide-y divide-line">
-            <Switch
-              checked={settings.enter_to_send ?? true}
-              onChange={(value) => setSettings((current) => ({ ...current, enter_to_send: value }))}
-              label={t("Enter sends the message")}
-              description={t("Turn this off to use Ctrl+Enter instead.")}
-            />
-          </div>
         </section>
 
         <section className="mb-6 border border-line bg-surface p-4 md:p-5">

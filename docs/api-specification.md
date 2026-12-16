@@ -130,7 +130,6 @@ Profile update accepts any subset of:
   "settings": {
     "font_size": "md",
     "chat_layout": "comfortable",
-    "enter_to_send": true,
     "time_format": "24h",
     "notifications": {
       "sound": true,

@@ -336,7 +336,7 @@ export function MessageItem({
               "text-[14px] leading-relaxed",
               isOwn
                 ? "message-out rounded-[3px] px-3.5 py-2.5"
-                : "message-in bg-transparent px-0 py-0",
+                : "message-in rounded-[3px] border border-line px-3.5 py-2.5",
               message.deleted_at && "opacity-70",
             )}
           >

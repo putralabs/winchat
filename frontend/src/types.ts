@@ -8,7 +8,6 @@ export interface UserSettings {
   language?: string;
   font_size?: "sm" | "md" | "lg";
   chat_layout?: "comfortable" | "compact";
-  enter_to_send?: boolean;
   time_format?: "12h" | "24h";
   notifications?: {
     sound?: boolean;

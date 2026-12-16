@@ -48,7 +48,7 @@
   --success: #2f6b4f;
   --danger: #b3261e;
   --warning: #9a6512;
-  --bubble-in: transparent;
+  --bubble-in: #fbf8f1;
   --bubble-out: #1a1713;
   --bubble-out-ink: #f8f3e8;
   --shadow-soft: 0 1px 0 rgba(26, 23, 19, 0.04), 0 24px 60px -52px rgba(26, 23, 19, 0.45);
@@ -73,7 +73,7 @@
   --success: #74b898;
   --danger: #ff7468;
   --warning: #e3b265;
-  --bubble-in: transparent;
+  --bubble-in: #2a251e;
   --bubble-out: #e8dfcf;
   --bubble-out-ink: #1a1713;
   --shadow-soft: 0 1px 0 rgba(0, 0, 0, 0.25), 0 24px 60px -48px rgba(0, 0, 0, 0.85);

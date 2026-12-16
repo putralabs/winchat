@@ -79,6 +79,12 @@ test("two signed-in users exchange a realtime message and report it", async ({ b
     await expect(alexComposer).toBeVisible();
     await expect(mayaPage.getByRole("textbox", { name: "Message" })).toBeVisible();
 
+    await alexComposer.fill("Draft");
+    await alexComposer.press("Control+Enter");
+    await expect(alexComposer).toHaveValue("Draft\n");
+    await expect(alexPage.locator(".message-row", { hasText: "Draft" })).toHaveCount(0);
+    await alexComposer.fill("");
+
     const content = `Realtime hello ${Date.now()}`;
     await alexComposer.fill(content);
     await alexComposer.press("Enter");

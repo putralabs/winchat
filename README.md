@@ -6,9 +6,9 @@ WinChat is a real-time messaging app for direct conversations and small teams. I
 
 ![WinChat landing page](docs/screenshots/landing.png)
 
-| Direct messages | Group chat |
+| Direct messages | Admin dashboard |
 | --- | --- |
-| ![WinChat direct messages](docs/screenshots/direct-message.png) | ![WinChat group chat](docs/screenshots/group-chat.png) |
+| ![WinChat direct messages](docs/screenshots/direct-message.png) | ![WinChat admin dashboard](docs/screenshots/admin-dashboard.png) |
 
 ## Features
 

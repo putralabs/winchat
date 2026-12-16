@@ -355,10 +355,10 @@ export function ContextPanel({
                   </Button>
                 ) : null}
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   className={cn(
-                    "text-danger hover:bg-danger/10",
+                    "border-danger/30 text-danger hover:border-danger hover:bg-danger/5",
                     conversation.type !== "group" && "col-span-2",
                   )}
                   onClick={() => setConfirmLeave(true)}

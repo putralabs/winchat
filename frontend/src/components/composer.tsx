@@ -83,7 +83,6 @@ export function Composer({
 }: ComposerProps) {
   const { t } = useI18n();
   const user = useAuthStore((state) => state.user);
-  const enterToSend = user?.settings?.enter_to_send ?? true;
   const [text, setText] = useState("");
   const [uploads, setUploads] = useState<PendingUpload[]>([]);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -350,7 +349,7 @@ export function Composer({
         setMentionIndex((index) => (index - 1 + mentionCandidates.length) % mentionCandidates.length);
         return;
       }
-      if (event.key === "Enter" || event.key === "Tab") {
+      if ((event.key === "Enter" && !event.ctrlKey && !event.metaKey) || event.key === "Tab") {
         event.preventDefault();
         selectMention(mentionCandidates[mentionIndex].user.username);
         return;
@@ -362,10 +361,20 @@ export function Composer({
       }
     }
 
-    const wantsSend = enterToSend
-      ? event.key === "Enter" && !event.shiftKey
-      : event.key === "Enter" && (event.metaKey || event.ctrlKey);
-    if (wantsSend) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      const textarea = event.currentTarget;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      setText(`${text.slice(0, start)}\n${text.slice(end)}`);
+      requestAnimationFrame(() => {
+        textarea.selectionStart = start + 1;
+        textarea.selectionEnd = start + 1;
+      });
+      return;
+    }
+
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void submit();
     }
@@ -570,9 +579,7 @@ export function Composer({
         </div>
 
         <div className="flex items-center justify-between px-3 pb-2 text-[10.5px] text-faint">
-          <span>
-            {enterToSend ? t("Enter to send, Shift+Enter for a new line") : t("Ctrl+Enter to send")}
-          </span>
+          <span>{t("Enter to send, Ctrl+Enter for a new line")}</span>
           {text.length > 1800 ? <span>{text.length}/2000</span> : null}
         </div>
       </div>
